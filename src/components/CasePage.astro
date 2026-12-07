@@ -12,7 +12,7 @@ const d = entry.data;
 const ids = { en: (await getCollection('cases')).map((c) => c.id), pl: (await getCollection('casesPl')).map((c) => c.id) };
 const missingIn = (['en', 'pl'] as const).filter((l) => !ids[l].includes(entry.id));
 ---
-<Base title={d.seoTitle ?? `${d.title}, Vitali Yanusheuski`} description={(d.seoDescription ?? d.summary).trim()} bodyClass={d.bg ? 'tinted themed' : 'tinted'} bodyStyle={d.bg ? `--case-bg: ${d.bg}; --case-ink: ${d.ink ?? '#ffffff'}` : undefined} missingIn={missingIn}>
+<Base title={d.seoTitle ?? `${d.title}, Vitali Yanusheuski`} description={(d.seoDescription ?? d.summary).trim()} bodyClass={d.bg ? 'tinted themed' : 'tinted'} bodyStyle={d.bg ? `--case-bg: ${d.bg}; --case-ink: ${d.ink ?? '#ffffff'}${d.line ? `; --case-line: ${d.line}` : ''}` : undefined} missingIn={missingIn}>
   <article>
     <header class="case-head wrap">
       <p class="client">{d.client}, {d.year}</p>
