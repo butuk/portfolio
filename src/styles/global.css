@@ -377,9 +377,9 @@ html { scroll-behavior: smooth; }
 .intro .hero .scroll-hint { opacity: 0; }
 /* While the cookie banner shows, the mouse sits above it. */
 body:has(.consent:not([hidden])) .scroll-hint { bottom: calc(32px + var(--consent-h, 0px)); }
-/* Trial: main headline 10% larger (119/111, tablet 79/74, phone 56/52; on narrow phones capped so "information" fits). */
-.hero h1 { font-size: 7.425rem; line-height: 6.94375rem; }
-@media (min-width: 861px) and (max-width: 1180px) { .hero h1 { font-size: 4.95rem; line-height: 4.60625rem; } }
+/* Main headline: desktop and tablet a further 20% larger (143/133, tablet 95/88); phone unchanged at 56 at most, capped on narrow phones so "information" fits. */
+.hero h1 { font-size: 8.91rem; line-height: 8.3325rem; }
+@media (min-width: 861px) and (max-width: 1180px) { .hero h1 { font-size: 5.94rem; line-height: 5.5275rem; } }
 @media (max-width: 860px) { .hero h1 { font-size: min(3.50625rem, calc((100vw - 2 * var(--gutter)) / 5.8)); line-height: 0.92; } }
 
 /* Before/after slider (BeforeAfter.astro). */
