@@ -9,7 +9,7 @@
   --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;  /* the visitor's own system font: SF Pro, Segoe UI, Roboto */
   --font-mono: var(--font);  /* no separate face: figures and labels use the system font too */
   --gutter: clamp(16px, 4vw, 48px);
-  --max: 1200px;
+  --max: 1296px;  /* content 1200px + 2 × 48px gutters */
   --text: 36rem;  /* reading column: about ten average words per line of body text */
   --radius-lg: 3px;
   --radius: 3px;

@@ -7,7 +7,7 @@ import media from '../media.json';
 import { nb } from '../lib/nbsp.mjs';
 import { ui, langOf } from '../i18n';
 const enlarge = ui[langOf(Astro.url.pathname)].enlarge;
-const { frames, caption, hold = 3000, sizes = '(min-width: 1200px) 1104px, 100vw' } = Astro.props as {
+const { frames, caption, hold = 3000, sizes = '(min-width: 1296px) 1200px, 100vw' } = Astro.props as {
   frames: { src: string; alt: string }[]; caption?: string; hold?: number; sizes?: string;
 };
 const m = media as Record<string, [number, number]>;

@@ -11,7 +11,7 @@ const [w, h] = m[after] ?? [4, 3];
 const set = (src: string) => ({
   src: `${src}-1920.webp`,
   srcset: `${src}-960.webp 960w, ${src}-1920.webp ${Math.min(1920, m[src]?.[0] ?? 1920)}w`,
-  sizes: '(min-width: 1200px) 1104px, 100vw',
+  sizes: '(min-width: 1296px) 1200px, 100vw',
   width: w, height: h, loading: 'lazy' as const, decoding: 'async' as const,
 });
 ---

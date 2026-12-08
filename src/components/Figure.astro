@@ -8,7 +8,7 @@ import media from '../media.json';
 import { nb } from '../lib/nbsp.mjs';
 import { ui, langOf } from '../i18n';
 const enlarge = ui[langOf(Astro.url.pathname)].enlarge;
-const { src, caption, alt = caption, sizes = '(min-width: 1200px) 1104px, 100vw', bare = false, zoom = true, wide = false, eager = false, clear = false, bleed = false } = Astro.props;
+const { src, caption, alt = caption, sizes = '(min-width: 1296px) 1200px, 100vw', bare = false, zoom = true, wide = false, eager = false, clear = false, bleed = false } = Astro.props;
 const size = (media as Record<string, [number, number]>)[src];
 const w1 = size ? Math.min(960, size[0]) : 0;
 const w2 = size ? Math.min(1920, size[0]) : 0;
