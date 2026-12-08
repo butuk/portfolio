@@ -427,3 +427,10 @@ body:has(.consent:not([hidden])) .scroll-hint { bottom: calc(32px + var(--consen
 .slideshow__frame { opacity: 0; transition: opacity 400ms ease; }
 .slideshow__frame.is-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .slideshow__frame { transition: none; } }
+
+/* Full-bleed figures: on desktop the picture spans the whole window; the caption stays in the column. */
+@media (min-width: 861px) {
+  body { overflow-x: clip; }
+  .figure--bleed .scroller { width: 100vw; margin-left: calc(50% - 50vw); }
+  .figure--bleed .zoom, .figure--bleed img { border-radius: 0; }
+}
