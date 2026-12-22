@@ -1,11 +1,12 @@
 ---
 // Several windows that start pressed together in one row, top-aligned, and fan out downward as the page scrolls:
-// the first window stays put, the others ride along with the page (so on screen they hold still) until each reaches
-// its final place. Labels stay with their windows the whole time. Without JavaScript or with reduced motion the final
-// layout is shown as is.
+// the first window stays put, the others hold still on screen until each reaches its final place. This is done with
+// position: sticky, so the browser moves them itself while scrolling (no script per frame, so no jitter); the script
+// only works out, on load and resize, the screen line where the row waits. Labels stay with their windows the whole
+// time. Without JavaScript or with reduced motion the final layout is shown as is.
 // frame: [width, height] of the final layout, in the units the positions use (e.g. the pixels of a mock-up).
 // items (back to front): src (base path like /media/case/name), alt, label, at: [left, top, width] in the final
-// layout, from: [left, top] in the first one.
+// layout, from: [left, top] in the first one (only the top may differ: windows move straight down).
 import media from '../media.json';
 const { frame, items, alt } = Astro.props as {
   frame: [number, number]; alt?: string;
@@ -21,10 +22,13 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
       const [w, h] = m[it.src] ?? [16, 10];
       const [x, y, width] = it.at;
       return (
-        <div class="unfold__item" style={`left: ${pct(x, FW)}; top: ${pct(y, FH)}; width: ${pct(width, FW)}`} data-dx={it.from[0] - x} data-dy={it.from[1] - y}>
-          {it.label && <span class="unfold__label">{it.label}</span>}
-          <img src={`${it.src}-1920.webp`} srcset={`${it.src}-960.webp 960w, ${it.src}-1920.webp 1920w`}
-            sizes="(min-width: 1296px) 680px, 56vw" width={w} height={h} alt={it.alt} loading="lazy" decoding="async" />
+        <div class="unfold__item" style={`left: ${pct(x, FW)}; width: ${pct(width, FW)}; --at: ${pct(y, FH)}; --from: ${pct(it.from[1], FH)}; --gap: ${((y - it.from[1]) / FW) * 100}cqw`}>
+          <div class="unfold__win">
+            {it.label && <span class="unfold__label">{it.label}</span>}
+            <img src={`${it.src}-1920.webp`} srcset={`${it.src}-960.webp 960w, ${it.src}-1920.webp 1920w`}
+              sizes="(min-width: 1296px) 680px, 56vw" width={w} height={h} alt={it.alt} loading="lazy" decoding="async" />
+          </div>
+          <div class="unfold__gap"></div>
         </div>
       );
     })}
@@ -36,29 +40,17 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   document.querySelectorAll<HTMLElement>('[data-unfold]').forEach((box) => {
     if (still) return;
     const frame = box.querySelector<HTMLElement>('.unfold__frame')!;
-    const FW = Number(frame.dataset.fw);
-    const items = [...box.querySelectorAll<HTMLElement>('.unfold__item')].map((el) => ({
-      el,
-      dx: Number(el.dataset.dx), dy: Number(el.dataset.dy),
-    }));
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const k = frame.clientWidth / FW;               // px per frame unit
-      const rowBottom = Math.max(...items.map((it) => it.el.offsetTop + it.dy * k + it.el.offsetHeight));
-      // Unfolding starts once the whole folded row is on screen (with a little air below it).
-      const start = innerHeight - 32 - rowBottom;
-      const d = Math.max(0, start - frame.getBoundingClientRect().top) / k;   // scrolled since then, frame units
-      for (const it of items) {
-        const D = -it.dy;                              // how far this one travels
-        const left = Math.max(0, D - d);               // still to go
-        const f = D ? left / D : 0;
-        it.el.style.transform = left > 0 ? `translate(${it.dx * f * k}px, ${-left * k}px)` : '';
-      }
+    const items = [...box.querySelectorAll<HTMLElement>('.unfold__item')];
+    box.classList.add('is-live');
+    // The row waits with its bottom a little above the bottom of the screen; each window is pinned at its own top.
+    const place = () => {
+      const tops = items.map((el) => el.offsetTop);
+      const rowBottom = Math.max(...items.map((el) => el.offsetTop + el.querySelector<HTMLElement>('.unfold__win')!.offsetHeight));
+      const start = innerHeight - 32 - rowBottom;    // where the frame's top is when unfolding begins
+      items.forEach((el, i) => el.style.setProperty('--pin', `${Math.max(8, start + tops[i])}px`));
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', kick);
-    update();
+    addEventListener('resize', place);
+    box.querySelectorAll('img').forEach((img) => img.addEventListener('load', place));
+    place();
   });
 </script>

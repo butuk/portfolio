@@ -437,7 +437,11 @@ body:has(.consent:not([hidden])) .scroll-hint { bottom: calc(32px + var(--consen
 
 /* Unfold: windows pressed together in a row fan out downward as the page scrolls (positions set by script). */
 .unfold__frame { position: relative; container-type: inline-size; }
-.unfold__item { position: absolute; will-change: transform; }
+.unfold__item { position: absolute; top: var(--at); }
+.unfold.is-live .unfold__item { top: var(--from); }
+.unfold.is-live .unfold__win { position: sticky; top: var(--pin, 0px); }
+.unfold.is-live .unfold__gap { height: var(--gap); }
+.unfold__win { position: relative; }
 .unfold__item img { display: block; width: 100%; height: auto; background: none; border-radius: 0; }
 .unfold__label { position: absolute; left: 0.2cqw; bottom: 100%; margin-bottom: 0.9cqw; white-space: nowrap;
   font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: max(1.3cqw, 11px); line-height: 1;
