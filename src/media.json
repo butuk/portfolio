@@ -107,6 +107,18 @@
     600,
     600
   ],
+  "/media/suite-setup/app-imaging": [
+    2340,
+    1400
+  ],
+  "/media/suite-setup/app-scribe": [
+    2383,
+    1390
+  ],
+  "/media/suite-setup/app-voice": [
+    2320,
+    1392
+  ],
   "/media/suite-setup/audit": [
     4025,
     2711
@@ -122,10 +134,6 @@
   "/media/suite-setup/installer-ui": [
     1064,
     640
-  ],
-  "/media/suite-setup/products": [
-    2000,
-    1600
   ],
   "/media/suite-setup/settings-ui-1": [
     2128,

@@ -434,3 +434,13 @@ body:has(.consent:not([hidden])) .scroll-hint { bottom: calc(32px + var(--consen
   .figure--bleed .scroller { width: 100vw; margin-left: calc(50% - 50vw); }
   .figure--bleed .zoom, .figure--bleed img { border-radius: 0; }
 }
+
+/* Unfold: windows pressed together in a row fan out to their places as the block comes into view. */
+.unfold__frame { position: relative; container-type: inline-size; }
+.unfold__item { position: absolute; transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.15, 1) calc(var(--i) * 60ms); }
+.unfold__item img { display: block; width: 100%; height: auto; background: none; border-radius: 0; }
+.unfold__label { position: absolute; left: 0.2cqw; bottom: 100%; margin-bottom: 0.9cqw; white-space: nowrap;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: max(1.3cqw, 11px); line-height: 1;
+  color: #00cd90; transition: opacity 0.5s ease 0.9s; }
+.unfold.is-folded .unfold__item { transform: translate(var(--dx), var(--dy)); }
+.unfold.is-folded .unfold__label { opacity: 0; transition-delay: 0s; }

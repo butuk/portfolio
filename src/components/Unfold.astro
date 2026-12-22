@@ -1,0 +1,46 @@
+---
+// Several windows that start pressed together in one row and fan out to their final places when the block
+// scrolls into view; their labels fade in once they are apart. Without JavaScript, with reduced motion, or when
+// the page opens already scrolled past it, the final layout is shown at once.
+// frame: [width, height] of the final layout, in the units the positions use (e.g. the pixels of a mock-up).
+// items (back to front): src (base path like /media/case/name), alt, label, at: [left, top, width] in the final
+// layout, from: [left, top] in the first one.
+import media from '../media.json';
+const { frame, items, alt } = Astro.props as {
+  frame: [number, number]; alt?: string;
+  items: { src: string; alt: string; label?: string; at: [number, number, number]; from: [number, number] }[];
+};
+const [FW, FH] = frame;
+const m = media as Record<string, [number, number]>;
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+const cq = (v: number) => `${(v / FW) * 100}cqw`;  // lengths in the frame's units, scaled with its width
+---
+<figure class="figure unfold" role="group" aria-label={alt} data-unfold>
+  <div class="unfold__frame" style={`aspect-ratio: ${FW} / ${FH}`}>
+    {items.map((it, i) => {
+      const [w, h] = m[it.src] ?? [16, 10];
+      const [x, y, width] = it.at;
+      return (
+        <div class="unfold__item" style={`left: ${pct(x, FW)}; top: ${pct(y, FH)}; width: ${pct(width, FW)}; --dx: ${cq(it.from[0] - x)}; --dy: ${cq(it.from[1] - y)}; --i: ${i}`}>
+          {it.label && <span class="unfold__label">{it.label}</span>}
+          <img src={`${it.src}-1920.webp`} srcset={`${it.src}-960.webp 960w, ${it.src}-1920.webp 1920w`}
+            sizes="(min-width: 1296px) 680px, 56vw" width={w} height={h} alt={it.alt} loading="lazy" decoding="async" />
+        </div>
+      );
+    })}
+  </div>
+</figure>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-unfold]').forEach((box) => {
+    if (still || !('IntersectionObserver' in window)) return;
+    // Start folded only if the block is still below the screen; then unfold once most of it is in view.
+    if (box.getBoundingClientRect().top < innerHeight * 0.6) return;
+    box.classList.add('is-folded');
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.55) { box.classList.remove('is-folded'); io.disconnect(); }
+    }, { threshold: [0.55] });
+    io.observe(box);
+  });
+</script>
