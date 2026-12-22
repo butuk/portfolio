@@ -1,7 +1,8 @@
 ---
-// Several windows that start pressed together in one row and fan out to their final places when the block
-// scrolls into view; their labels fade in once they are apart. Without JavaScript, with reduced motion, or when
-// the page opens already scrolled past it, the final layout is shown at once.
+// Several windows that start pressed together in one row, top-aligned, and fan out downward as the page scrolls:
+// the first window stays put, the others ride along with the page (so on screen they hold still) until each reaches
+// its final place. Labels fade in as each window arrives. Without JavaScript or with reduced motion the final
+// layout is shown as is.
 // frame: [width, height] of the final layout, in the units the positions use (e.g. the pixels of a mock-up).
 // items (back to front): src (base path like /media/case/name), alt, label, at: [left, top, width] in the final
 // layout, from: [left, top] in the first one.
@@ -13,15 +14,14 @@ const { frame, items, alt } = Astro.props as {
 const [FW, FH] = frame;
 const m = media as Record<string, [number, number]>;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-const cq = (v: number) => `${(v / FW) * 100}cqw`;  // lengths in the frame's units, scaled with its width
 ---
 <figure class="figure unfold" role="group" aria-label={alt} data-unfold>
-  <div class="unfold__frame" style={`aspect-ratio: ${FW} / ${FH}`}>
-    {items.map((it, i) => {
+  <div class="unfold__frame" style={`aspect-ratio: ${FW} / ${FH}`} data-fw={FW}>
+    {items.map((it) => {
       const [w, h] = m[it.src] ?? [16, 10];
       const [x, y, width] = it.at;
       return (
-        <div class="unfold__item" style={`left: ${pct(x, FW)}; top: ${pct(y, FH)}; width: ${pct(width, FW)}; --dx: ${cq(it.from[0] - x)}; --dy: ${cq(it.from[1] - y)}; --i: ${i}`}>
+        <div class="unfold__item" style={`left: ${pct(x, FW)}; top: ${pct(y, FH)}; width: ${pct(width, FW)}`} data-dx={it.from[0] - x} data-dy={it.from[1] - y}>
           {it.label && <span class="unfold__label">{it.label}</span>}
           <img src={`${it.src}-1920.webp`} srcset={`${it.src}-960.webp 960w, ${it.src}-1920.webp 1920w`}
             sizes="(min-width: 1296px) 680px, 56vw" width={w} height={h} alt={it.alt} loading="lazy" decoding="async" />
@@ -34,13 +34,36 @@ const cq = (v: number) => `${(v / FW) * 100}cqw`;  // lengths in the frame's uni
 <script>
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLElement>('[data-unfold]').forEach((box) => {
-    if (still || !('IntersectionObserver' in window)) return;
-    // Start folded only if the block is still below the screen; then unfold once most of it is in view.
-    if (box.getBoundingClientRect().top < innerHeight * 0.6) return;
-    box.classList.add('is-folded');
-    const io = new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.55) { box.classList.remove('is-folded'); io.disconnect(); }
-    }, { threshold: [0.55] });
-    io.observe(box);
+    if (still) return;
+    const frame = box.querySelector<HTMLElement>('.unfold__frame')!;
+    const FW = Number(frame.dataset.fw);
+    const items = [...box.querySelectorAll<HTMLElement>('.unfold__item')].map((el) => ({
+      el, label: el.querySelector<HTMLElement>('.unfold__label'),
+      dx: Number(el.dataset.dx), dy: Number(el.dataset.dy),
+    }));
+    const firstMove = Math.min(...items.filter((it) => it.dy < 0).map((it) => -it.dy));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const k = frame.clientWidth / FW;               // px per frame unit
+      const rowBottom = Math.max(...items.map((it) => it.el.offsetTop + it.dy * k + it.el.offsetHeight));
+      // Unfolding starts once the whole folded row is on screen (with a little air below it).
+      const start = innerHeight - 32 - rowBottom;
+      const d = Math.max(0, start - frame.getBoundingClientRect().top) / k;   // scrolled since then, frame units
+      for (const it of items) {
+        const D = -it.dy;                              // how far this one travels
+        const left = Math.max(0, D - d);               // still to go
+        const f = D ? left / D : 0;
+        it.el.style.transform = left > 0 ? `translate(${it.dx * f * k}px, ${-left * k}px)` : '';
+        if (it.label) {
+          const at = Math.max(D, firstMove);           // the still window's label comes with the first arrival
+          it.label.style.opacity = String(Math.max(0, Math.min(1, (d - at + 60) / 60)));
+        }
+      }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    update();
   });
 </script>
