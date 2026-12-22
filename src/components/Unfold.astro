@@ -1,6 +1,6 @@
 ---
 // Several windows that start pressed together in one row, top-aligned, and fan out downward as the page scrolls:
-// the first window stays put, the others slide down with an ease-in-out tied to the scroll until each reaches
+// the first window stays put, the others ride along with the page (so on screen they hold still) until each reaches
 // its final place. Labels stay with their windows the whole time. Without JavaScript or with reduced motion the final
 // layout is shown as is.
 // frame: [width, height] of the final layout, in the units the positions use (e.g. the pixels of a mock-up).
@@ -51,9 +51,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
       const d = Math.max(0, start - frame.getBoundingClientRect().top) / k;   // scrolled since then, frame units
       for (const it of items) {
         const D = -it.dy;                              // how far this one travels
-        // Eased in and out over its own scroll distance: starts gently, glides, settles softly.
-        const p = D ? Math.min(1, d / D) : 1;
-        const left = D * (1 - (1 - Math.cos(Math.PI * p)) / 2);   // still to go (ease-in-out sine)
+        const left = Math.max(0, D - d);               // still to go
         const f = D ? left / D : 0;
         it.el.style.transform = left > 0 ? `translate(${it.dx * f * k}px, ${-left * k}px)` : '';
       }
