@@ -1,7 +1,7 @@
 ---
 // Several windows that start pressed together in one row, top-aligned, and fan out downward as the page scrolls:
 // the first window stays put, the others ride along with the page (so on screen they hold still) until each reaches
-// its final place. Labels fade in as each window arrives. Without JavaScript or with reduced motion the final
+// its final place. Labels stay with their windows the whole time. Without JavaScript or with reduced motion the final
 // layout is shown as is.
 // frame: [width, height] of the final layout, in the units the positions use (e.g. the pixels of a mock-up).
 // items (back to front): src (base path like /media/case/name), alt, label, at: [left, top, width] in the final
@@ -38,10 +38,9 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
     const frame = box.querySelector<HTMLElement>('.unfold__frame')!;
     const FW = Number(frame.dataset.fw);
     const items = [...box.querySelectorAll<HTMLElement>('.unfold__item')].map((el) => ({
-      el, label: el.querySelector<HTMLElement>('.unfold__label'),
+      el,
       dx: Number(el.dataset.dx), dy: Number(el.dataset.dy),
     }));
-    const firstMove = Math.min(...items.filter((it) => it.dy < 0).map((it) => -it.dy));
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -55,10 +54,6 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
         const left = Math.max(0, D - d);               // still to go
         const f = D ? left / D : 0;
         it.el.style.transform = left > 0 ? `translate(${it.dx * f * k}px, ${-left * k}px)` : '';
-        if (it.label) {
-          const at = Math.max(D, firstMove);           // the still window's label comes with the first arrival
-          it.label.style.opacity = String(Math.max(0, Math.min(1, (d - at + 60) / 60)));
-        }
       }
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
