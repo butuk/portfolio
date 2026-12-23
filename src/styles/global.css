@@ -154,8 +154,10 @@ a[aria-current="page"]:not(.btn):not(.case-card):hover, a[aria-current="page"]:n
 .prose > * { max-width: var(--text); margin-inline: auto; }
 .prose h2 {  font-weight: 700; font-stretch: 90%; margin-top: 2.6em; margin-bottom: 0.5em; }
 .prose p, .prose ul { margin-block: 0 1em; }
-.prose ul { padding-left: 1.2em; }
-.prose li { margin-bottom: 0.3em; }
+/* Hanging bullets: the text lines up with the paragraphs, the bullet sits out in the margin. */
+.prose ul { padding-left: 0; list-style: none; }
+.prose li { margin-bottom: 0.3em; position: relative; }
+.prose ul > li::before { content: '•'; position: absolute; left: -0.85em; }
 .prose strong { font-weight: 650; }
 /* A quote or key thought set apart in the case text: large, with a line at its left. */
 .prose blockquote { margin-block: 48px; padding-left: 24px; border-left: 2px solid var(--case-accent, var(--line)); }
