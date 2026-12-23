@@ -21,6 +21,7 @@ cover: /media/suite-setup/cover
 bg: "#141414"
 ink: "#d8d8d8"
 line: "#4F4545"
+accent: "#00CD90"
 hoverTint: false
 seoTitle: Denti.AI installer and settings — Vitali Yanusheuski
 seoDescription: >
@@ -60,16 +61,21 @@ everything in it**.
 
 ## Installer
 
-Instead of a separate installer per product, the clinic now runs one. It installs the whole
-suite or only the selected products, and connects the clinic's PMS during setup.
-
-The engineers' draft had a reasonable number of steps. The problem was what was inside
-them. The PMS and the install path were asked on two different screens, though each is
-needed only once. Every screen also carried a Back link that served no purpose: it was
-needed neither to return to a previous step nor to leave the installation. I removed both,
-so **each screen asks for one thing, once**.
+Each product used to ship with its own installer. The engineers had already sketched their
+own flow for a shared one. I walked through it step by step as a clinic would, and found
+elements that didn't serve the person installing. The install path was asked twice, though
+it's needed only once. Every screen carried a Back link that helped neither to return to a
+previous step nor to leave the installation. Both were places where a clinic could get
+confused, so I removed them.
 
 <Figure clear bleed src="/media/suite-setup/installer-flow" caption="The engineers' flow" />
+
+> My first fight as a designer is with the interface: the less of it there is, the faster the
+> user gets the job done.
+
+The result is one installer instead of a separate one per product. It installs the whole
+suite or only the selected products, connects the clinic's PMS during setup, and **each of
+its screens asks for one thing, once**.
 
 <Figure clear src="/media/suite-setup/installer-ui" caption="The final installer" />
 

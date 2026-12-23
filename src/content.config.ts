@@ -22,6 +22,8 @@ const schema = z.object({
     ink: z.string().optional(),
     // Colour of the dividers on the case page and its preview card (defaults to the text colour)
     line: z.string().optional(),
+    // Colour of the line beside quotes in the case text (defaults to the divider colour)
+    accent: z.string().optional(),
     // false: the preview card doesn't lighten on hover (when the cover image is meant to sit right on the card's colour)
     hoverTint: z.boolean().optional(),
 });
