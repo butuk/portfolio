@@ -452,3 +452,13 @@ body:has(.consent:not([hidden])) .scroll-hint { bottom: calc(32px + var(--consen
 .unfold__label { position: absolute; left: 0.2cqw; bottom: 100%; margin-bottom: 0.9cqw; white-space: nowrap;
   font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: max(1.3cqw, 11px); line-height: 1;
   color: #00cd90; }
+
+/* Crosses drawn over a figure (Figure strikes) */
+.figure--strikes .scroller { position: relative; }
+.figure--strikes img { display: block; }
+.strikes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.strikes line { stroke: #fff; stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 0; }
+.figure.is-armed .strikes line { stroke-dashoffset: 1; }
+.figure.is-armed.is-struck .strikes line { stroke-dashoffset: 0; transition: stroke-dashoffset 0.28s cubic-bezier(.4, 0, .6, 1) var(--d); }
+@media (max-width: 860px) { .strikes line { stroke-width: 1.5px; } }

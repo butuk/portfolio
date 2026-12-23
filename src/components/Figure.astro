@@ -4,11 +4,13 @@
 // zoom: open full size on click. wide: scroll sideways on small screens instead of shrinking.
 // clear: the image has its own transparent background; no grey panel behind it.
 // bleed: on desktop the image grows past the column to the full width of the window.
+// strikes: crosses drawn over the image once it reaches the middle of the screen, each as two strokes
+//   [[x1, y1], [x2, y2]] in the pixels of the original image.
 import media from '../media.json';
 import { nb } from '../lib/nbsp.mjs';
 import { ui, langOf } from '../i18n';
 const enlarge = ui[langOf(Astro.url.pathname)].enlarge;
-const { src, caption, alt = caption, sizes = '(min-width: 1296px) 1200px, 100vw', bare = false, zoom = true, wide = false, eager = false, clear = false, bleed = false } = Astro.props;
+const { src, caption, alt = caption, sizes = '(min-width: 1296px) 1200px, 100vw', bare = false, zoom = true, wide = false, eager = false, clear = false, bleed = false, strikes = [] } = Astro.props as any;
 const size = (media as Record<string, [number, number]>)[src];
 const w1 = size ? Math.min(960, size[0]) : 0;
 const w2 = size ? Math.min(1920, size[0]) : 0;
@@ -22,12 +24,31 @@ const imgProps = size && {
 ) : bare ? (
   <img {...imgProps} />
 ) : (
-  <figure class:list={['figure', wide && 'figure--wide', clear && 'figure--clear', bleed && 'figure--bleed']}>
+  <figure class:list={['figure', wide && 'figure--wide', clear && 'figure--clear', bleed && 'figure--bleed', strikes.length && 'figure--strikes']} data-strikes={strikes.length ? '' : undefined}>
     <div class="scroller">
       {zoom ? (
         <button type="button" class="zoom" data-full={`${src}-1920.webp`} aria-label={`${enlarge}: ${alt}`}><img {...imgProps} /></button>
       ) : <img {...imgProps} />}
+      {strikes.length > 0 && (
+        <svg class="strikes" viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none" aria-hidden="true">
+          {strikes.map((cross: number[][][], i: number) => cross.map(([[x1, y1], [x2, y2]], j: number) => (
+            <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength="1" style={`--d: ${i * 0.22 + j * 0.16}s`} />
+          )))}
+        </svg>
+      )}
     </div>
     {caption && <figcaption>{nb(caption)}</figcaption>}
   </figure>
 )}
+
+<script>
+  // Crosses are drawn once the figure reaches the middle of the screen. Without JavaScript or with reduced motion
+  // they are simply shown.
+  const boxes = document.querySelectorAll<HTMLElement>('[data-strikes]');
+  if (boxes.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-struck'); io.unobserve(e.target); }
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    boxes.forEach((b) => { if (b.getBoundingClientRect().bottom > innerHeight / 2) { b.classList.add('is-armed'); io.observe(b); } });
+  }
+</script>
